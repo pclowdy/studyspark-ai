@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudySpark</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #111;
+            --primary-hover: #333;
+            --bg-color: #fafafa;
+            --surface: #ffffff;
+            --text-main: #111;
+            --text-muted: #666;
+            --border: #eaeaea;
+            --accent: #f4f4f5;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 60px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        header {
+            margin-bottom: 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+            stroke: var(--primary);
+            stroke-width: 1.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            margin: 0 0 8px 0;
+            color: var(--primary);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--surface);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.02);
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.5;
+            resize: vertical;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        textarea::placeholder {
+            color: #aaa;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--surface);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        button.generate-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        button.generate-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        button.generate-btn:disabled {
+            background-color: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.95rem;
+            margin-top: -8px;
+            display: none;
+        }
+
+        .loader {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 0;
+            gap: 20px;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        .loader p {
+            color: var(--text-muted);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .results {
+            display: none;
+            flex-direction: column;
+            gap: 32px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-section {
+            background: var(--surface);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .result-section h2 {
+            margin: 0 0 24px 0;
+            font-size: 1.25rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .result-content {
+            line-height: 1.7;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        .result-content strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 12px;
+        }
+
+        .question {
+            margin-bottom: 24px;
+        }
+
+        .question:last-child {
+            margin-bottom: 0;
+        }
+
+        .question-text {
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .options {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-item {
+            background: var(--bg-color);
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-item::before {
+            content: '';
+            display: block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid var(--text-muted);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background: var(--surface);
+            color: var(--primary);
+        }
+
+        .option-item:hover::before {
+            border-color: var(--primary);
+        }
+
+        .option-item.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            color: #047857;
+        }
+        .option-item.correct::before {
+            border-color: #10b981;
+            background: #10b981;
+        }
+
+        .option-item.incorrect {
+            border-color: #ef4444;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+        .option-item.incorrect::before {
+            border-color: #ef4444;
+            background: #ef4444;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <svg class="logo-icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <h1>StudySpark</h1>
+            <p class="subtitle">A minimalist approach to learning efficiently.</p>
+        </header>
+
+        <div class="input-group">
+            <textarea id="notesInput" placeholder="Paste your study materials or class notes here..."></textarea>
+            <div class="error-message" id="errorMessage"></div>
+            <button id="generateBtn" class="generate-btn">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Generate Study Guide
+            </button>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>Synthesizing insights using AI...</p>
+        </div>
+
+        <div class="results" id="results">
+            <div class="result-section">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Summary
+                </h2>
+                <div class="result-content" id="summaryOutput">
+                    <!-- Dynamic Summary -->
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    Key Points
+                </h2>
+                <div class="result-content">
+                    <ul id="keypointsOutput">
+                        <!-- Dynamic Key points -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    Practice Questions
+                </h2>
+                <div class="result-content" id="questionsOutput">
+                    <!-- Dynamic Questions -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generateBtn');
+            const loader = document.getElementById('loader');
+            const results = document.getElementById('results');
+            const notesInput = document.getElementById('notesInput');
+            const errorMessage = document.getElementById('errorMessage');
+
+            function showError(msg) {
+                errorMessage.textContent = msg;
+                errorMessage.style.display = 'block';
+                setTimeout(() => errorMessage.style.display = 'none', 5000);
+            }
+
+            generateBtn.addEventListener('click', async function() {
+                const notes = notesInput.value.trim();
+
+                if (!notes || notes.length < 50) {
+                    showError('Please paste some detailed notes (at least 50 characters) to generate a guide.');
+                    notesInput.focus();
+                    return;
+                }
+
+                // UI Loading State
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;margin-right:8px;"></div> Generating...';
+                results.style.display = 'none';
+                results.style.opacity = '0';
+                results.style.transform = 'translateY(20px)';
+                loader.style.display = 'flex';
+                errorMessage.style.display = 'none';
+
+                try {
+                    // Call our secure backend endpoint instead of hitting Google directly
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ notes })
+                    });
+
+                    if (!response.ok) {
+                        const err = await response.json();
+                        throw new Error(err.error || 'Failed to generate study guide from server.');
+                    }
+
+                    const parsed = await response.json();
+
+                    // Render Data
+                    document.getElementById('summaryOutput').textContent = parsed.summary;
+                    
+                    const kpList = document.getElementById('keypointsOutput');
+                    kpList.innerHTML = '';
+                    parsed.key_points.forEach(kp => {
+                        const li = document.createElement('li');
+                        li.textContent = kp;
+                        kpList.appendChild(li);
+                    });
+
+                    const qList = document.getElementById('questionsOutput');
+                    qList.innerHTML = '';
+                    parsed.questions.forEach((q, idx) => {
+                        const qDiv = document.createElement('div');
+                        qDiv.className = 'question';
+                        
+                        const qText = document.createElement('div');
+                        qText.className = 'question-text';
+                        qText.textContent = `${idx + 1}. ${q.question}`;
+                        
+                        const opts = document.createElement('ul');
+                        opts.className = 'options';
+                        
+                        q.options.forEach(opt => {
+                            const optLi = document.createElement('li');
+                            optLi.className = 'option-item';
+                            optLi.textContent = opt;
+                            
+                            // Interaction logic for answering
+                            optLi.addEventListener('click', () => {
+                                // Clear previous selection visual state
+                                const siblings = opts.querySelectorAll('.option-item');
+                                siblings.forEach(s => {
+                                    s.classList.remove('correct', 'incorrect');
+                                    s.style.pointerEvents = 'none'; // Lock answers after one click
+                                });
+                                
+                                if (opt === q.answer) {
+                                    optLi.classList.add('correct');
+                                } else {
+                                    optLi.classList.add('incorrect');
+                                    // Highlight correct answer
+                                    siblings.forEach(s => {
+                                        if (s.textContent === q.answer) {
+                                            s.classList.add('correct');
+                                        }
+                                    });
+                                }
+                            });
+                            opts.appendChild(optLi);
+                        });
+
+                        qDiv.appendChild(qText);
+                        qDiv.appendChild(opts);
+                        qList.appendChild(qDiv);
+                    });
+
+                    // Show Results
+                    loader.style.display = 'none';
+                    results.style.display = 'flex';
+                    void results.offsetWidth;
+                    results.style.animation = 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                } catch (error) {
+                    console.error(error);
+                    showError('Error generating study guide: ' + error.message);
+                    loader.style.display = 'none';
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg> Generate Study Guide';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
